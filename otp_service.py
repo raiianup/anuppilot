@@ -1,3 +1,4 @@
+import urllib.error
 import urllib.request
 import os
 import json
@@ -34,8 +35,14 @@ def _send_via_resend(to_email, otp, smtp_from=None):
         },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=15) as resp:
+    req.add_header("User-Agent", "AnupPilot/1.0")
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
         return 200 <= resp.status < 300
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", errors="replace")
+        print(f"[ANUPPILOT RESEND ERROR] {e.code} {e.reason}: {body}")
+        return False
 
 def send_otp_email(to_email, otp, smtp_host, smtp_port, smtp_user, smtp_pass, smtp_from=None):
     if _send_via_resend(to_email, otp, smtp_from):
