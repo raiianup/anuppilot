@@ -1,3 +1,6 @@
+import urllib.request
+import os
+import json
 """
 Email OTP Service for AnupPilot.
 Handles SMTP delivery and console/dev-mode OTP output.
@@ -9,7 +12,34 @@ import ssl
 import sys
 
 
+
+def _send_via_resend(to_email, otp, smtp_from=None):
+    api_key = (os.getenv("RESEND_API_KEY") or "").strip()
+    if not api_key:
+        return False
+
+    sender = (os.getenv("RESEND_FROM") or smtp_from or "onboarding@resend.dev").strip()
+    payload = {
+        "from": sender,
+        "to": [to_email],
+        "subject": "Your AnupPilot Verification Code",
+        "html": f"<p>Your AnupPilot OTP is <b>{otp}</b>. It expires soon.</p>",
+    }
+    req = urllib.request.Request(
+        "https://api.resend.com/emails",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        return 200 <= resp.status < 300
+
 def send_otp_email(to_email, otp, smtp_host, smtp_port, smtp_user, smtp_pass, smtp_from=None):
+    if _send_via_resend(to_email, otp, smtp_from):
+        return
     """
     Send a 6-digit OTP via SMTP (supports STARTTLS on 587 and SSL on 465).
 
