@@ -1,5 +1,5 @@
-import urllib.error
 import urllib.request
+import urllib.error
 import os
 import json
 """
@@ -32,13 +32,13 @@ def _send_via_resend(to_email, otp, smtp_from=None):
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
+            "User-Agent": "AnupPilot/1.0",
         },
         method="POST",
     )
-    req.add_header("User-Agent", "AnupPilot/1.0")
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
-        return 200 <= resp.status < 300
+            return 200 <= resp.status < 300
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", errors="replace")
         print(f"[ANUPPILOT RESEND ERROR] {e.code} {e.reason}: {body}")
