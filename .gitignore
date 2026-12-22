@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+*.dist-info/
+.venv/
+venv/
+env/
+
+# Local DB & Flask instance
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Secrets & OAuth tokens
+.env
+credentials.json
+token*.json
+tokens/
+
+# User uploaded resumes
+uploads/
+static/resumes/
+
+# Logs & temp review files
+*.log
+anuppilot_review.zip
+anuppilot_backend.txt
+anuppilot_frontend.txt
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+
+MEMORY.md
+memory/
+

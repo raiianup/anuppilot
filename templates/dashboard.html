@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#00d4aa">
+    <title>AnupPilot - Dashboard</title>
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --bg-secondary: #12121a;
+            --fg: #e8e8f0;
+            --muted: #8a8aa3;
+            --accent: #00d4aa;
+            --accent-hover: #00f5c4;
+            --card: #1a1a24;
+            --card-hover: #20202e;
+            --border: #2a2a3a;
+            --danger: #ff4757;
+            --warning: #ffa502;
+            --pink: #ff73ab;
+            --gold: #ffd700;
+            --blue: #38bdf8;
+            --purple: #a78bfa;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            margin: 0;
+            min-height: 100vh;
+            line-height: 1.45;
+        }
+        button, input, select, textarea { font-family: inherit; }
+
+        /* Header */
+        .header-bar {
+            background: rgba(18, 18, 26, 0.96);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 200;
+        }
+        .header-container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0.85rem 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            text-decoration: none;
+            color: var(--fg);
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        .brand img { width: 30px; height: 30px; border-radius: 7px; }
+        .brand span { color: var(--accent); }
+        .user-actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+        .user-pill {
+            color: var(--muted);
+            font-size: 0.84rem;
+            max-width: 240px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.52rem 0.95rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--fg);
+            font-size: 0.86rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.18s;
+            white-space: nowrap;
+        }
+        .btn:hover { border-color: var(--accent); color: var(--accent); }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #061310;
+            font-weight: 600;
+        }
+        .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #061310; }
+        .btn-danger {
+            border-color: rgba(255, 71, 87, 0.45);
+            color: #ff6b78;
+        }
+        .btn-danger:hover { background: rgba(255, 71, 87, 0.12); border-color: var(--danger); color: var(--danger); }
+        .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.78rem; border-radius: 6px; }
+
+        /* Main container */
+        .main-content {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 1.25rem 1.25rem 4rem;
+        }
+
+        /* Flash & toast */
+        .flash {
+            padding: 0.78rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.88rem;
+        }
+        .flash-success {
+            background: rgba(0, 212, 170, 0.12);
+            border: 1px solid rgba(0, 212, 170, 0.45);
+            color: #3bf0c8;
+        }
+        .flash-error {
+            background: rgba(255, 71, 87, 0.12);
+            border: 1px solid rgba(255, 71, 87, 0.45);
+            color: #ff6b78;
+        }
+        #toast-container {
+            position: fixed;
+            bottom: 1.25rem;
+            right: 1.25rem;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-width: min(360px, calc(100vw - 2rem));
+        }
+        .toast {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--fg);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+        }
+        .toast.success { border-color: var(--accent); color: #3bf0c8; }
+        .toast.error { border-color: var(--danger); color: #ff6b78; }
+
+        /* Nav Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.6rem;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .nav-tabs::-webkit-scrollbar { display: none; }
+        .nav-tab {
+            padding: 0.55rem 1rem;
+            border-radius: 8px;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--muted);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.18s;
+        }
+        .nav-tab:hover { color: var(--fg); background: var(--bg-secondary); }
+        .nav-tab.active {
+            background: rgba(0, 212, 170, 0.12);
+            border-color: rgba(0, 212, 170, 0.45);
+            color: var(--accent);
+        }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.9rem;
+            margin-bottom: 1.4rem;
+        }
+        .kpi-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.15rem 1rem;
+            text-align: center;
+        }
+        .kpi-card .num { font-size: 2rem; font-weight: 800; color: var(--accent); line-height: 1.1; }
+        .kpi-card.shortlisted .num { color: var(--warning); }
+        .kpi-card.interview .num { color: var(--pink); }
+        .kpi-card.outcome .num { color: var(--gold); }
+        .kpi-card .lbl { color: var(--muted); font-size: 0.82rem; margin-top: 0.35rem; }
+
+        /* Cards / Panels */
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .panel-header h2 { margin: 0; font-size: 1.15rem; }
+
+        /* Controls */
+        .toolbar {
+            display: flex;
+            gap: 0.7rem;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .input, .select, .textarea {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--fg);
+            border-radius: 8px;
+            padding: 0.62rem 0.82rem;
+            font-size: 0.88rem;
+            transition: border-color 0.18s;
+        }
+        .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
+        .search-input { flex: 1 1 210px; min-width: 170px; }
+        .status-pills {
+            display: flex;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .status-pill {
+            padding: 0.4rem 0.8rem;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--muted);
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+        .status-pill.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #061310;
+            font-weight: 600;
+        }
+        .status-pill:hover:not(.active) { border-color: var(--muted); color: var(--fg); }
+
+        .view-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+        .view-toggle button {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            padding: 0.5rem 0.8rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .view-toggle button.active { background: var(--accent); color: #061310; }
+
+        /* Table */
+        .table-wrap { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 680px; }
+        th {
+            text-align: left;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            background: var(--bg-secondary);
+            padding: 0.7rem 0.85rem;
+            border-bottom: 1px solid var(--border);
+        }
+        td {
+            padding: 0.78rem 0.85rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.88rem;
+            vertical-align: middle;
+        }
+        tbody tr:hover td { background: rgba(255,255,255,0.02); }
+        .cell-company { font-weight: 600; color: var(--fg); }
+        .cell-sub { font-size: 0.76rem; color: var(--muted); margin-top: 0.15rem; }
+        .actions-cell { display: flex; gap: 0.35rem; align-items: center; flex-wrap: nowrap; }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 0.22rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+        .status-applied { background: rgba(0,212,170,0.16); color: var(--accent); }
+        .status-shortlisted { background: rgba(255,165,2,0.16); color: var(--warning); }
+        .status-interview { background: rgba(255,115,171,0.18); color: var(--pink); }
+        .status-offer { background: rgba(255,215,0,0.18); color: var(--gold); }
+        .status-rejected { background: rgba(255,71,87,0.18); color: #ff6b78; }
+        .status-new { background: rgba(138,138,163,0.2); color: #c4c4d8; }
+
+        .type-badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+        .type-internship { background: rgba(56,189,248,0.16); color: var(--blue); }
+        .type-full-time, .type-fulltime { background: rgba(255,165,2,0.16); color: var(--warning); }
+        .type-remote { background: rgba(167,139,250,0.18); color: var(--purple); }
+        .type-part-time, .type-parttime { background: rgba(0,212,170,0.14); color: var(--accent); }
+
+        /* Kanban */
+        .kanban-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(220px, 1fr));
+            gap: 0.85rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+        .kanban-col {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.75rem;
+            min-height: 220px;
+        }
+        .kanban-col-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 0.7rem;
+            color: var(--muted);
+        }
+        .kanban-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin-bottom: 0.6rem;
+        }
+        .kanban-card h4 { margin: 0 0 0.2rem; font-size: 0.88rem; }
+        .kanban-card .meta { color: var(--muted); font-size: 0.76rem; margin-bottom: 0.55rem; }
+        .kanban-card .k-actions { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+
+        /* Live Jobs */
+        .jobs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+        .job-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+        .job-card h3 { margin: 0; font-size: 1rem; color: var(--fg); }
+        .job-card .company { font-size: 0.86rem; color: var(--accent); font-weight: 600; }
+        .job-card .meta { font-size: 0.78rem; color: var(--muted); }
+        .job-card .desc { font-size: 0.82rem; color: #b8b8cd; line-height: 1.45; flex: 1; }
+        .job-card .job-actions { display: flex; gap: 0.5rem; margin-top: 0.4rem; flex-wrap: wrap; }
+        .notice-box {
+            background: var(--bg-secondary);
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            color: var(--muted);
+        }
+        .notice-box strong { color: var(--fg); display: block; margin-bottom: 0.4rem; }
+
+        /* Emails */
+        .email-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .email-card h4 { margin: 0 0 0.25rem; font-size: 0.94rem; }
+        .email-card .meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.45rem; }
+        .email-card .snippet { font-size: 0.82rem; color: #b8b8cd; margin: 0.4rem 0 0; }
+
+        /* Settings / Resume Upload */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.1rem;
+        }
+        .upload-dropzone {
+            display: block;
+            border: 2px dashed var(--border);
+            border-radius: 10px;
+            padding: 1.6rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            background: var(--bg-secondary);
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .upload-dropzone:hover, .upload-dropzone.dragover {
+            border-color: var(--accent);
+            background: rgba(0, 212, 170, 0.05);
+        }
+        .upload-dropzone strong { color: var(--accent); display: block; margin-bottom: 0.25rem; font-size: 0.95rem; }
+        .upload-dropzone span { color: var(--muted); font-size: 0.8rem; }
+        .file-preview-box {
+            margin-top: 0.8rem;
+            padding: 0.75rem 0.9rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+        .file-preview-box.ok { border-color: rgba(0,212,170,0.45); color: #3bf0c8; }
+        .file-preview-box.err { border-color: rgba(255,71,87,0.45); color: #ff6b78; }
+        .saved-resume-card {
+            margin-top: 0.9rem;
+            padding: 0.85rem 1rem;
+            background: rgba(0, 212, 170, 0.08);
+            border: 1px solid rgba(0, 212, 170, 0.35);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .saved-resume-card .fname { font-weight: 600; font-size: 0.88rem; word-break: break-all; }
+        .form-group { margin-bottom: 0.95rem; }
+        .form-group label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.38rem; font-weight: 500; }
+        .form-group .input, .form-group .select, .form-group .textarea { width: 100%; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+        .textarea { resize: vertical; min-height: 92px; }
+        .hint { color: var(--muted); font-size: 0.78rem; margin-top: 0.35rem; }
+        .conn-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 600;
+        }
+        .conn-on { background: rgba(0,212,170,0.16); color: var(--accent); }
+        .conn-off { background: rgba(255,165,2,0.15); color: var(--warning); }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 2.2rem 1rem;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.78);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        .modal-head h3 { margin: 0; font-size: 1.1rem; }
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 1.5rem;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0.1rem 0.35rem;
+        }
+        .close-btn:hover { color: var(--fg); }
+        .modal-footer { display: flex; gap: 0.65rem; justify-content: flex-end; margin-top: 1.15rem; flex-wrap: wrap; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .form-row { grid-template-columns: 1fr; }
+            .header-container { padding: 0.75rem 1rem; }
+            .main-content { padding: 1rem 0.85rem 4rem; }
+            .panel { padding: 1rem; }
+            .user-pill { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header-bar">
+        <div class="header-container">
+            <a href="{{ url_for('main.dashboard') }}" class="brand">
+                <img src="{{ url_for('static', filename='favicon-192x192.png') }}" alt="AnupPilot">
+                <div>Anup<span>Pilot</span></div>
+            </a>
+            <div class="user-actions">
+                <span class="user-pill" title="{{ current_user.email }}">
+                    {{ current_user.full_name or current_user.email }}
+                </span>
+                <button type="button" class="btn btn-primary btn-sm" id="quick-add-btn">+ Add Vacancy</button>
+                <form action="{{ url_for('main.logout') }}" method="POST" style="margin:0;">
+                    <button type="submit" class="btn btn-sm">Logout</button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, message in messages %}
+            <div class="flash flash-{{ 'success' if category == 'success' else 'error' }}" role="alert">
+                {{ message }}
+            </div>
+          {% endfor %}
+        {% endwith %}
+
+        <!-- Top Tabs -->
+        <nav class="nav-tabs" aria-label="Dashboard sections">
+            <button type="button" class="nav-tab {{ 'active' if active_tab == 'tracker' else '' }}" data-tab="tracker">Applications Tracker</button>
+            <button type="button" class="nav-tab {{ 'active' if active_tab == 'jobs' else '' }}" data-tab="jobs">Live Jobs</button>
+            <button type="button" class="nav-tab {{ 'active' if active_tab == 'emails' else '' }}" data-tab="emails">Synced Emails</button>
+            <button type="button" class="nav-tab {{ 'active' if active_tab == 'settings' else '' }}" data-tab="settings">Resume & Settings</button>
+        </nav>
+
+        <!-- TAB 1: TRACKER -->
+        <section id="tab-tracker" class="tab-panel {{ 'active' if active_tab == 'tracker' else '' }}">
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="num" id="kpi-total">{{ total_applied }}</div>
+                    <div class="lbl">Total Applications</div>
+                </div>
+                <div class="kpi-card shortlisted">
+                    <div class="num" id="kpi-shortlisted">{{ shortlisted }}</div>
+                    <div class="lbl">Shortlisted</div>
+                </div>
+                <div class="kpi-card interview">
+                    <div class="num" id="kpi-interviews">{{ interviews }}</div>
+                    <div class="lbl">Interviews</div>
+                </div>
+                <div class="kpi-card outcome">
+                    <div class="num" id="kpi-outcome">{{ offers_rejected }}</div>
+                    <div class="lbl">Offers / Rejected</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Applications Tracker</h2>
+                    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+                        <div class="view-toggle" role="group" aria-label="View mode">
+                            <button type="button" id="view-table-btn" class="active">Table</button>
+                            <button type="button" id="view-kanban-btn">Kanban</button>
+                        </div>
+                        <button type="button" class="btn btn-sm" id="open-direct-email-btn">1-Click Email</button>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <input type="text" id="tracker-search" class="input search-input" placeholder="Search company, role, or location...">
+                    <button type="button" class="btn btn-primary btn-sm" id="add-vacancy-btn">+ Add Custom Vacancy</button>
+                </div>
+
+                <div class="status-pills" id="status-filter-pills"></div>
+
+                <!-- Table view -->
+                <div id="tracker-table-view" class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Company</th>
+                                <th>Role</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Applied</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="applications-tbody"></tbody>
+                    </table>
+                </div>
+
+                <!-- Kanban view -->
+                <div id="tracker-kanban-view" style="display:none;">
+                    <div class="kanban-grid" id="kanban-grid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: LIVE JOBS -->
+        <section id="tab-jobs" class="tab-panel {{ 'active' if active_tab == 'jobs' else '' }}">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Live Jobs & Internships</h2>
+                    <button type="button" class="btn btn-sm" id="jobs-direct-email-btn">Send Cold Email</button>
+                </div>
+
+                <form id="jobs-search-form" class="toolbar">
+                    <input type="text" id="jobs-query" class="input search-input" placeholder="e.g. Python Intern, React Developer, AI Engineer">
+                    <input type="text" id="jobs-location" class="input" value="India" placeholder="Location" style="width:140px;">
+                    <select id="jobs-type" class="select">
+                        <option value="">All Types</option>
+                        <option value="Internship">Internship</option>
+                        <option value="Full-time">Full-time</option>
+                        <option value="Remote">Remote</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary" id="jobs-search-btn">Search Jobs</button>
+                </form>
+
+                <div id="jobs-notice" style="margin-bottom:1rem;"></div>
+                <div id="jobs-results" class="jobs-grid"></div>
+            </div>
+        </section>
+
+        <!-- TAB 3: SYNCED EMAILS -->
+        <section id="tab-emails" class="tab-panel {{ 'active' if active_tab == 'emails' else '' }}">
+            <div class="panel">
+                <div class="panel-header">
+                    <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+                        <h2>Synced Job Emails</h2>
+                        <span class="conn-badge {{ 'conn-on' if gmail_connected else 'conn-off' }}" id="emails-gmail-badge">
+                            {{ 'Gmail Connected' if gmail_connected else 'Gmail Not Connected' }}
+                        </span>
+                    </div>
+                    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-primary btn-sm" id="sync-gmail-btn">Sync Gmail Now</button>
+                        {% if not gmail_connected %}
+                        <a href="{{ url_for('main.auth_google') }}" class="btn btn-sm">Connect Gmail</a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div id="emails-list"></div>
+            </div>
+        </section>
+
+        <!-- TAB 4: RESUME & SETTINGS -->
+        <section id="tab-settings" class="tab-panel {{ 'active' if active_tab == 'settings' else '' }}">
+            <div class="settings-grid">
+                <!-- Resume Upload Card -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Your PDF Resume</h2>
+                    </div>
+                    <p class="hint" style="margin-top:0;margin-bottom:0.9rem;">
+                        Stored securely per account (max 2 MB, PDF only) and automatically attached in 1-Click Direct Apply emails.
+                    </p>
+
+                    <input type="file" id="resume-upload" name="resume" accept=".pdf,application/pdf" style="display:none;">
+                    <label for="resume-upload" class="upload-dropzone" id="upload-dropzone">
+                        <strong>Click to choose PDF or drag & drop here</strong>
+                        <span>Only .pdf files up to 2 MB</span>
+                    </label>
+
+                    <div id="resume-selected-info" class="file-preview-box" style="display:none;"></div>
+
+                    <div style="margin-top:0.85rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-primary" id="resume-save-btn" disabled>Upload & Save Resume</button>
+                    </div>
+
+                    <div id="saved-resume-container"></div>
+                </div>
+
+                <!-- Gmail OAuth Card -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Gmail Integration</h2>
+                        <span class="conn-badge {{ 'conn-on' if gmail_connected else 'conn-off' }}" id="settings-gmail-badge">
+                            {{ 'Connected' if gmail_connected else 'Not Connected' }}
+                        </span>
+                    </div>
+                    <p class="hint" style="margin-top:0;margin-bottom:1rem;">
+                        Connect your Gmail account to sync recruiter emails (read-only) and send 1-click applications with your resume attached.
+                    </p>
+                    {% if not gmail_configured %}
+                    <div class="file-preview-box err" style="margin-bottom:1rem;">
+                        OAuth keys not configured yet. Place <code>credentials.json</code> in the project folder
+                        (or set <code>GOOGLE_CLIENT_ID</code> &amp; <code>GOOGLE_CLIENT_SECRET</code> in <code>.env</code>).
+                    </div>
+                    {% endif %}
+                    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+                        <a href="{{ url_for('main.auth_google') }}" class="btn btn-primary" id="connect-gmail-link">
+                            {{ 'Reconnect Gmail' if gmail_connected else 'Connect Gmail' }}
+                        </a>
+                        <button type="button" class="btn btn-danger" id="disconnect-gmail-btn" style="display:none;">
+                            Disconnect Gmail
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cold-Email Template & Profile -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Profile &amp; Cold-Email Template</h2>
+                </div>
+                <form id="settings-form">
+                    <div class="form-group">
+                        <label for="settings-full-name">Full Name</label>
+                        <input type="text" id="settings-full-name" class="input" value="{{ current_user.full_name or '' }}" placeholder="Anup Rai">
+                    </div>
+                    <div class="form-group">
+                        <label for="settings-template">Default Cold-Email Template</label>
+                        <textarea id="settings-template" class="textarea" rows="5" placeholder="Hi Hiring Team,&#10;&#10;I'm excited to apply for the {role} opportunity at {company}. I've attached my resume for your review.">{{ current_user.default_template or '' }}</textarea>
+                        <div class="hint">Tip: Use <code>{role}</code> and <code>{company}</code> placeholders — they auto-fill in the 1-Click Email modal.</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="settings-signature">Email Signature</label>
+                        <textarea id="settings-signature" class="textarea" rows="3" placeholder="Best regards,&#10;Anup Rai&#10;B.Tech CSE-AI | GitHub / LinkedIn">{{ current_user.default_signature or '' }}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="save-settings-btn">Save Settings</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL: Add / Edit Application -->
+    <div id="app-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="app-modal-title">
+        <div class="modal-content">
+            <div class="modal-head">
+                <h3 id="app-modal-title">Add Custom Vacancy</h3>
+                <button type="button" class="close-btn" data-close="app-modal" aria-label="Close">&times;</button>
+            </div>
+            <form id="app-form">
+                <input type="hidden" id="app-edit-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="app-company">Company *</label>
+                        <input type="text" id="app-company" class="input" required placeholder="Google, Razorpay...">
+                    </div>
+                    <div class="form-group">
+                        <label for="app-title">Role / Position *</label>
+                        <input type="text" id="app-title" class="input" required placeholder="AI Intern, SDE...">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="app-type">Job Type</label>
+                        <select id="app-type" class="select">
+                            <option value="Internship">Internship</option>
+                            <option value="Full-time">Full-time</option>
+                            <option value="Remote">Remote</option>
+                            <option value="Part-time">Part-time</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="app-status">Status</label>
+                        <select id="app-status" class="select">
+                            <option value="Applied">Applied</option>
+                            <option value="Shortlisted">Shortlisted</option>
+                            <option value="Interview">Interview</option>
+                            <option value="Offer">Offer</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="app-location">Location</label>
+                        <input type="text" id="app-location" class="input" placeholder="Noida / Remote">
+                    </div>
+                    <div class="form-group">
+                        <label for="app-email">Recruiter Email</label>
+                        <input type="email" id="app-email" class="input" placeholder="hr@company.com">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="app-url">Portal URL</label>
+                    <input type="url" id="app-url" class="input" placeholder="https://careers.company.com/...">
+                </div>
+                <div class="form-group">
+                    <label for="app-notes">Notes</label>
+                    <textarea id="app-notes" class="textarea" rows="2" placeholder="Referral name, stipend, interview date..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" data-close="app-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="app-save-btn">Save Application</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Quick Status Update -->
+    <div id="status-modal" class="modal" role="dialog" aria-modal="true">
+        <div class="modal-content" style="max-width:380px;">
+            <div class="modal-head">
+                <h3>Update Status</h3>
+                <button type="button" class="close-btn" data-close="status-modal" aria-label="Close">&times;</button>
+            </div>
+            <form id="status-form">
+                <input type="hidden" id="status-app-id">
+                <div class="form-group">
+                    <label for="status-select">New Status</label>
+                    <select id="status-select" class="select">
+                        <option value="Applied">Applied</option>
+                        <option value="Shortlisted">Shortlisted</option>
+                        <option value="Interview">Interview</option>
+                        <option value="Offer">Offer</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" data-close="status-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: 1-Click Direct Email Apply -->
+    <div id="email-apply-modal" class="modal" role="dialog" aria-modal="true">
+        <div class="modal-content">
+            <div class="modal-head">
+                <h3>1-Click Direct Apply</h3>
+                <button type="button" class="close-btn" data-close="email-apply-modal" aria-label="Close">&times;</button>
+            </div>
+            <form id="email-apply-form">
+                <input type="hidden" id="apply-url-hidden">
+                <input type="hidden" id="apply-location-hidden">
+                <input type="hidden" id="apply-job-type-hidden" value="Full-time">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="apply-company">Company *</label>
+                        <input type="text" id="apply-company" class="input" required placeholder="Acme Labs">
+                    </div>
+                    <div class="form-group">
+                        <label for="apply-role">Role *</label>
+                        <input type="text" id="apply-role" class="input" required placeholder="Python Intern">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="apply-to">Recruiter Email *</label>
+                    <input type="email" id="apply-to" class="input" required placeholder="careers@company.com">
+                </div>
+                <div class="form-group">
+                    <label for="apply-subject">Subject *</label>
+                    <input type="text" id="apply-subject" class="input" required placeholder="Application for Python Intern - Anup Rai">
+                </div>
+                <div class="form-group">
+                    <label for="apply-body">Message *</label>
+                    <textarea id="apply-body" class="textarea" rows="6" required placeholder="Write your pitch..."></textarea>
+                </div>
+                <div class="form-group" style="display:flex;align-items:center;gap:0.5rem;">
+                    <input type="checkbox" id="apply-attach-resume" checked style="width:auto;">
+                    <label for="apply-attach-resume" style="margin:0;color:var(--fg);" id="apply-resume-label">
+                        Attach saved PDF resume
+                    </label>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" data-close="email-apply-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="apply-send-btn">Send via Gmail</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-container" aria-live="polite"></div>
+
+    <!-- Safely embedded initial state -->
+    <script id="initial-data" type="application/json">{{ {
+        'applications': applications,
+        'synced_emails': synced_emails,
+        'status_counts': status_counts,
+        'total_applied': total_applied,
+        'shortlisted': shortlisted,
+        'interviews': interviews,
+        'offers_rejected': offers_rejected,
+        'gmail_connected': gmail_connected,
+        'resume_filename': resume_filename,
+        'default_template': current_user.default_template or '',
+        'default_signature': current_user.default_signature or '',
+        'full_name': current_user.full_name or '',
+        'active_tab': active_tab
+    } | tojson }}</script>
+
+    <script>
+    (function () {
+        const STATUSES = ['Applied', 'Shortlisted', 'Interview', 'Offer', 'Rejected'];
+        const init = JSON.parse(document.getElementById('initial-data').textContent);
+
+        const state = {
+            applications: init.applications || [],
+            syncedEmails: init.synced_emails || [],
+            statusCounts: init.status_counts || {},
+            totalApplied: init.total_applied || 0,
+            shortlisted: init.shortlisted || 0,
+            interviews: init.interviews || 0,
+            offersRejected: init.offers_rejected || 0,
+            gmailConnected: Boolean(init.gmail_connected),
+            resumeFilename: init.resume_filename || '',
+            defaultTemplate: init.default_template || '',
+            defaultSignature: init.default_signature || '',
+            fullName: init.full_name || '',
+            statusFilter: 'All',
+            searchQuery: '',
+            viewMode: 'table',
+            jobsLoaded: false,
+            pendingResumeFile: null
+        };
+
+        function esc(value) {
+            return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        function safeUrl(url) {
+            if (!url) return '';
+            const trimmed = String(url).trim();
+            if (/^https?:\/\//i.test(trimmed)) return trimmed;
+            return '';
+        }
+
+        function formatBytes(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        function showToast(msg, type = 'success') {
+            const wrap = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = 'toast ' + type;
+            el.textContent = msg;
+            wrap.appendChild(el);
+            setTimeout(() => { el.remove(); }, 3800);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('active');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('active');
+        }
+
+        function syncStats(payload) {
+            if (payload.status_counts) state.statusCounts = payload.status_counts;
+            if (typeof payload.total_applied === 'number') state.totalApplied = payload.total_applied;
+            if (typeof payload.shortlisted === 'number') state.shortlisted = payload.shortlisted;
+            if (typeof payload.interviews === 'number') state.interviews = payload.interviews;
+            if (typeof payload.offers_rejected === 'number') state.offersRejected = payload.offers_rejected;
+            renderKPIs();
+            renderStatusPills();
+        }
+
+        function renderKPIs() {
+            document.getElementById('kpi-total').textContent = state.totalApplied;
+            document.getElementById('kpi-shortlisted').textContent = state.shortlisted;
+            document.getElementById('kpi-interviews').textContent = state.interviews;
+            document.getElementById('kpi-outcome').textContent = state.offersRejected;
+        }
+
+        function renderStatusPills() {
+            const wrap = document.getElementById('status-filter-pills');
+            const allActive = state.statusFilter === 'All' ? 'active' : '';
+            let html = `<button type="button" class="status-pill ${allActive}" data-status="All">All (${state.applications.length})</button>`;
+            for (const s of STATUSES) {
+                const cnt = state.statusCounts[s] || 0;
+                const active = state.statusFilter === s ? 'active' : '';
+                html += `<button type="button" class="status-pill ${active}" data-status="${s}">${s} (${cnt})</button>`;
+            }
+            wrap.innerHTML = html;
+        }
+
+        function getFilteredApps() {
+            const q = state.searchQuery.trim().toLowerCase();
+            return state.applications.filter((a) => {
+                if (state.statusFilter !== 'All' && a.status !== state.statusFilter) return false;
+                if (q) {
+                    const hay = `${a.company} ${a.title} ${a.location} ${a.notes}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+        }
+
+        function statusClass(s) {
+            return 'status-' + String(s || 'Applied').toLowerCase().replace(/[^a-z]/g, '');
+        }
+
+        function typeClass(t) {
+            return 'type-' + String(t || 'Full-time').toLowerCase().replace(/\s+/g, '-');
+        }
+
+        function renderTracker() {
+            const filtered = getFilteredApps();
+            const tableView = document.getElementById('tracker-table-view');
+            const kanbanView = document.getElementById('tracker-kanban-view');
+
+            if (state.viewMode === 'table') {
+                tableView.style.display = 'block';
+                kanbanView.style.display = 'none';
+                const tbody = document.getElementById('applications-tbody');
+                if (!filtered.length) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No applications yet. Click <strong>+ Add Custom Vacancy</strong> or sync Gmail to get started!</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = filtered.map((a) => {
+                    const link = safeUrl(a.custom_url);
+                    return `<tr>
+                        <td>
+                            <div class="cell-company">${esc(a.company)}</div>
+                            ${a.location ? `<div class="cell-sub">${esc(a.location)}</div>` : ''}
+                        </td>
+                        <td>
+                            <div>${esc(a.title)}</div>
+                            ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer" class="cell-sub" style="color:var(--accent);text-decoration:none;">Open Portal &#8599;</a>` : ''}
+                        </td>
+                        <td><span class="type-badge ${typeClass(a.job_type)}">${esc(a.job_type || 'Full-time')}</span></td>
+                        <td><span class="badge ${statusClass(a.status)}">${esc(a.status)}</span></td>
+                        <td style="color:var(--muted);white-space:nowrap;">${esc(a.applied_display || 'N/A')}</td>
+                        <td>
+                            <div class="actions-cell">
+                                <button type="button" class="btn btn-sm" data-action="status" data-id="${a.id}">Status</button>
+                                <button type="button" class="btn btn-sm" data-action="edit" data-id="${a.id}">Edit</button>
+                                <button type="button" class="btn btn-sm btn-danger" data-action="delete" data-id="${a.id}">Delete</button>
+                            </div>
+                        </td>
+                    </tr>`;
+                }).join('');
+            } else {
+                tableView.style.display = 'none';
+                kanbanView.style.display = 'block';
+                const grid = document.getElementById('kanban-grid');
+                grid.innerHTML = STATUSES.map((st) => {
+                    const items = filtered.filter((a) => a.status === st);
+                    const cards = items.length ? items.map((a) => `
+                        <div class="kanban-card">
+                            <h4>${esc(a.company)}</h4>
+                            <div class="meta">${esc(a.title)}${a.location ? ' &middot; ' + esc(a.location) : ''}</div>
+                            <div class="k-actions">
+                                <button type="button" class="btn btn-sm" data-action="status" data-id="${a.id}">Move</button>
+                                <button type="button" class="btn btn-sm" data-action="edit" data-id="${a.id}">Edit</button>
+                                <button type="button" class="btn btn-sm btn-danger" data-action="delete" data-id="${a.id}">&times;</button>
+                            </div>
+                        </div>
+                    `).join('') : `<div class="empty-state" style="padding:1rem 0.5rem;font-size:0.78rem;">No items</div>`;
+                    return `<div class="kanban-col">
+                        <div class="kanban-col-head"><span>${st}</span><span>${items.length}</span></div>
+                        ${cards}
+                    </div>`;
+                }).join('');
+            }
+        }
+
+        function renderEmails() {
+            const list = document.getElementById('emails-list');
+            if (!state.syncedEmails.length) {
+                list.innerHTML = `<div class="empty-state">No synced emails yet. Connect Gmail in Settings and click <strong>Sync Gmail Now</strong>.</div>`;
+                return;
+            }
+            list.innerHTML = state.syncedEmails.map((em) => `
+                <div class="email-card">
+                    <div style="flex:1;min-width:220px;">
+                        <h4>${esc(em.subject)}</h4>
+                        <div class="meta">${esc(em.sender)} &middot; ${esc(em.date_display || 'N/A')}</div>
+                        <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+                            <span class="badge ${statusClass(em.status)}">${esc(em.status)}</span>
+                            <span style="font-size:0.8rem;color:var(--muted);">${esc(em.company_name)} &mdash; ${esc(em.role)}</span>
+                        </div>
+                        ${em.snippet ? `<p class="snippet">${esc(em.snippet)}</p>` : ''}
+                    </div>
+                    <button type="button" class="btn btn-sm" data-track-email="${em.id}">+ Track</button>
+                </div>
+            `).join('');
+        }
+
+        function renderSavedResume() {
+            const wrap = document.getElementById('saved-resume-container');
+            const label = document.getElementById('apply-resume-label');
+            const chk = document.getElementById('apply-attach-resume');
+            if (state.resumeFilename) {
+                wrap.innerHTML = `
+                    <div class="saved-resume-card">
+                        <div>
+                            <div style="font-size:0.72rem;color:var(--accent);text-transform:uppercase;font-weight:700;">Saved Resume</div>
+                            <div class="fname">${esc(state.resumeFilename)}</div>
+                        </div>
+                        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                            <a href="/api/resume/download?inline=1" target="_blank" rel="noopener" class="btn btn-sm">View</a>
+                            <a href="/api/resume/download" class="btn btn-sm">Download</a>
+                            <button type="button" class="btn btn-sm btn-danger" id="delete-resume-btn">Remove</button>
+                        </div>
+                    </div>`;
+                label.textContent = `Attach saved PDF resume (${state.resumeFilename})`;
+                chk.disabled = false;
+                chk.checked = true;
+            } else {
+                wrap.innerHTML = `<p class="hint" style="margin-top:0.85rem;">No resume saved yet.</p>`;
+                label.textContent = 'No resume uploaded yet (go to Resume & Settings to upload PDF)';
+                chk.checked = false;
+                chk.disabled = true;
+            }
+        }
+
+        function updateGmailBadges() {
+            const eBadge = document.getElementById('emails-gmail-badge');
+            const sBadge = document.getElementById('settings-gmail-badge');
+            const dBtn = document.getElementById('disconnect-gmail-btn');
+            const cLink = document.getElementById('connect-gmail-link');
+            if (state.gmailConnected) {
+                eBadge.className = 'conn-badge conn-on';
+                eBadge.textContent = 'Gmail Connected';
+                sBadge.className = 'conn-badge conn-on';
+                sBadge.textContent = 'Connected';
+                dBtn.style.display = 'inline-flex';
+                cLink.textContent = 'Reconnect Gmail';
+            } else {
+                eBadge.className = 'conn-badge conn-off';
+                eBadge.textContent = 'Gmail Not Connected';
+                sBadge.className = 'conn-badge conn-off';
+                sBadge.textContent = 'Not Connected';
+                dBtn.style.display = 'none';
+                cLink.textContent = 'Connect Gmail';
+            }
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.nav-tab').forEach((t) => {
+                t.classList.toggle('active', t.dataset.tab === tabName);
+            });
+            document.querySelectorAll('.tab-panel').forEach((p) => {
+                p.classList.toggle('active', p.id === 'tab-' + tabName);
+            });
+            if (tabName === 'jobs' && !state.jobsLoaded) {
+                fetchJobs();
+            }
+            const url = new URL(window.location.href);
+            url.searchParams.set('tab', tabName);
+            window.history.replaceState({}, '', url);
+        }
+
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Modal close listeners
+        document.querySelectorAll('[data-close]').forEach((btn) => {
+            btn.addEventListener('click', () => closeModal(btn.dataset.close));
+        });
+        document.querySelectorAll('.modal').forEach((modal) => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.classList.remove('active');
+            });
+        });
+
+        // Status filter clicks
+        document.getElementById('status-filter-pills').addEventListener('click', (e) => {
+            const btn = e.target.closest('.status-pill');
+            if (!btn) return;
+            state.statusFilter = btn.dataset.status;
+            renderStatusPills();
+            renderTracker();
+        });
+
+        // Search & View Toggle
+        document.getElementById('tracker-search').addEventListener('input', (e) => {
+            state.searchQuery = e.target.value;
+            renderTracker();
+        });
+        document.getElementById('view-table-btn').addEventListener('click', () => {
+            state.viewMode = 'table';
+            document.getElementById('view-table-btn').classList.add('active');
+            document.getElementById('view-kanban-btn').classList.remove('active');
+            renderTracker();
+        });
+        document.getElementById('view-kanban-btn').addEventListener('click', () => {
+            state.viewMode = 'kanban';
+            document.getElementById('view-kanban-btn').classList.add('active');
+            document.getElementById('view-table-btn').classList.remove('active');
+            renderTracker();
+        });
+
+        // Add / Edit / Status / Delete Applications
+        function openAddModal() {
+            document.getElementById('app-modal-title').textContent = 'Add Custom Vacancy';
+            document.getElementById('app-edit-id').value = '';
+            document.getElementById('app-form').reset();
+            document.getElementById('app-status').value = 'Applied';
+            openModal('app-modal');
+        }
+        document.getElementById('quick-add-btn').addEventListener('click', openAddModal);
+        document.getElementById('add-vacancy-btn').addEventListener('click', openAddModal);
+
+        function openEditModal(appId) {
+            const row = state.applications.find((a) => a.id === appId);
+            if (!row) return;
+            document.getElementById('app-modal-title').textContent = 'Edit Application';
+            document.getElementById('app-edit-id').value = row.id;
+            document.getElementById('app-company').value = row.company || '';
+            document.getElementById('app-title').value = row.title || '';
+            document.getElementById('app-type').value = row.job_type || 'Full-time';
+            document.getElementById('app-status').value = row.status || 'Applied';
+            document.getElementById('app-location').value = row.location || '';
+            document.getElementById('app-email').value = row.company_email || '';
+            document.getElementById('app-url').value = row.custom_url || '';
+            document.getElementById('app-notes').value = row.notes || '';
+            openModal('app-modal');
+        }
+
+        function openStatusModal(appId) {
+            const row = state.applications.find((a) => a.id === appId);
+            if (!row) return;
+            document.getElementById('status-app-id').value = row.id;
+            document.getElementById('status-select').value = row.status || 'Applied';
+            openModal('status-modal');
+        }
+
+        async function handleTrackerAction(e) {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const id = Number(btn.dataset.id);
+            const action = btn.dataset.action;
+            if (action === 'edit') return openEditModal(id);
+            if (action === 'status') return openStatusModal(id);
+            if (action === 'delete') {
+                if (!confirm('Delete this application?')) return;
+                btn.disabled = true;
+                try {
+                    const res = await fetch(`/api/applications/${id}`, { method: 'DELETE' });
+                    const data = await res.json();
+                    if (!res.ok || !data.success) throw new Error(data.error || 'Delete failed');
+                    state.applications = state.applications.filter((a) => a.id !== id);
+                    syncStats(data);
+                    renderTracker();
+                    showToast('Application deleted.', 'success');
+                } catch (err) {
+                    showToast(err.message, 'error');
+                    btn.disabled = false;
+                }
+            }
+        }
+        document.getElementById('applications-tbody').addEventListener('click', handleTrackerAction);
+        document.getElementById('kanban-grid').addEventListener('click', handleTrackerAction);
+
+        document.getElementById('app-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const saveBtn = document.getElementById('app-save-btn');
+            const editId = document.getElementById('app-edit-id').value;
+            const payload = {
+                company: document.getElementById('app-company').value.trim(),
+                title: document.getElementById('app-title').value.trim(),
+                job_type: document.getElementById('app-type').value,
+                status: document.getElementById('app-status').value,
+                location: document.getElementById('app-location').value.trim(),
+                company_email: document.getElementById('app-email').value.trim(),
+                custom_url: document.getElementById('app-url').value.trim(),
+                notes: document.getElementById('app-notes').value.trim()
+            };
+            saveBtn.disabled = true;
+            try {
+                const url = editId ? `/api/applications/${editId}` : '/api/applications';
+                const method = editId ? 'PUT' : 'POST';
+                const res = await fetch(url, {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.error || 'Save failed');
+                if (editId) {
+                    state.applications = state.applications.map((a) => a.id === data.application.id ? data.application : a);
+                    showToast('Application updated!', 'success');
+                } else {
+                    state.applications.unshift(data.application);
+                    showToast('Application added!', 'success');
+                }
+                syncStats(data);
+                renderTracker();
+                closeModal('app-modal');
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                saveBtn.disabled = false;
+            }
+        });
+
+        document.getElementById('status-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = Number(document.getElementById('status-app-id').value);
+            const newStatus = document.getElementById('status-select').value;
+            try {
+                const res = await fetch(`/api/applications/${id}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.error || 'Status update failed');
+                state.applications = state.applications.map((a) => a.id === id ? data.application : a);
+                syncStats(data);
+                renderTracker();
+                closeModal('status-modal');
+                showToast(`Status updated to ${newStatus}.`, 'success');
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        });
+
+        // 1-Click Direct Email modal
+        function openDirectEmailModal(opts = {}) {
+            const company = opts.company || '';
+            const role = opts.title || '';
+            document.getElementById('apply-company').value = company;
+            document.getElementById('apply-role').value = role;
+            document.getElementById('apply-to').value = opts.email || '';
+            document.getElementById('apply-url-hidden').value = opts.url || '';
+            document.getElementById('apply-location-hidden').value = opts.location || '';
+            document.getElementById('apply-job-type-hidden').value = opts.job_type || 'Full-time';
+            document.getElementById('apply-subject').value = role
+                ? `Application for ${role}${state.fullName ? ' - ' + state.fullName : ''}`
+                : '';
+
+            let body = state.defaultTemplate || (
+                `Hi Hiring Team,\n\nI would love to apply for the {role} position at {company}. ` +
+                `I've attached my resume for your consideration and would be happy to share more details.\n\nThank you!`
+            );
+            body = body.replaceAll('{company}', company || 'your company').replaceAll('{role}', role || 'this role');
+            if (state.defaultSignature && !body.includes(state.defaultSignature)) {
+                body += '\n\n' + state.defaultSignature;
+            }
+            document.getElementById('apply-body').value = body;
+            renderSavedResume();
+            openModal('email-apply-modal');
+        }
+        document.getElementById('open-direct-email-btn').addEventListener('click', () => openDirectEmailModal());
+        document.getElementById('jobs-direct-email-btn').addEventListener('click', () => openDirectEmailModal());
+
+        document.getElementById('email-apply-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const sendBtn = document.getElementById('apply-send-btn');
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Sending...';
+            try {
+                const res = await fetch('/api/apply/email', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        company: document.getElementById('apply-company').value.trim(),
+                        title: document.getElementById('apply-role').value.trim(),
+                        to_email: document.getElementById('apply-to').value.trim(),
+                        subject: document.getElementById('apply-subject').value.trim(),
+                        body: document.getElementById('apply-body').value.trim(),
+                        apply_url: document.getElementById('apply-url-hidden').value.trim(),
+                        location: document.getElementById('apply-location-hidden').value.trim(),
+                        job_type: document.getElementById('apply-job-type-hidden').value,
+                        attach_resume: document.getElementById('apply-attach-resume').checked
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.error || 'Could not send email');
+                state.applications.unshift(data.application);
+                syncStats(data);
+                renderTracker();
+                closeModal('email-apply-modal');
+                showToast('Application email sent and tracked!', 'success');
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Send via Gmail';
+            }
+        });
+
+        // Live Jobs Search
+        let latestJobs = [];
+        async function fetchJobs() {
+            state.jobsLoaded = true;
+            const q = document.getElementById('jobs-query').value.trim();
+            const loc = document.getElementById('jobs-location').value.trim() || 'India';
+            const jt = document.getElementById('jobs-type').value;
+            const btn = document.getElementById('jobs-search-btn');
+            const notice = document.getElementById('jobs-notice');
+            const results = document.getElementById('jobs-results');
+
+            btn.disabled = true;
+            btn.textContent = 'Searching...';
+            notice.innerHTML = '';
+            results.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Loading jobs...</div>';
+
+            try {
+                const params = new URLSearchParams({ q, location: loc, job_type: jt });
+                const res = await fetch('/api/jobs?' + params.toString());
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.error || 'Failed to load jobs');
+
+                latestJobs = data.jobs || [];
+                if (data.notice) {
+                    notice.innerHTML = `
+                        <div class="notice-box">
+                            <strong>${data.source === 'fallback' ? 'Live Job API Setup Needed' : 'Search Notice'}</strong>
+                            <p style="margin:0 0 0.8rem;font-size:0.86rem;">${esc(data.notice)}</p>
+                            <button type="button" class="btn btn-primary btn-sm" id="fallback-add-btn">+ Add Custom Vacancy</button>
+                        </div>`;
+                    const fbBtn = document.getElementById('fallback-add-btn');
+                    if (fbBtn) fbBtn.addEventListener('click', openAddModal);
+                }
+
+                if (!latestJobs.length) {
+                    results.innerHTML = '';
+                    return;
+                }
+
+                results.innerHTML = latestJobs.map((j, idx) => {
+                    const link = safeUrl(j.apply_link);
+                    return `
+                    <article class="job-card">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;">
+                            <h3>${esc(j.title)}</h3>
+                            <span class="type-badge ${typeClass(j.job_type)}">${esc(j.job_type)}</span>
+                        </div>
+                        <div class="company">${esc(j.company)}</div>
+                        <div class="meta">${esc(j.location)}${j.salary ? ' &middot; ' + esc(j.salary) : ''}${j.posted_date ? ' &middot; ' + esc(j.posted_date) : ''}</div>
+                        <div class="desc">${esc(j.description || '')}</div>
+                        <div class="job-actions">
+                            ${link ? `<button type="button" class="btn btn-primary btn-sm" data-job-ext="${idx}">Apply &amp; Track</button>` : ''}
+                            <button type="button" class="btn btn-sm" data-job-email="${idx}">1-Click Email</button>
+                        </div>
+                    </article>`;
+                }).join('');
+            } catch (err) {
+                results.innerHTML = `<div class="notice-box" style="grid-column:1/-1;"><strong>Error</strong><p>${esc(err.message)}</p></div>`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Search Jobs';
+            }
+        }
+
+        document.getElementById('jobs-search-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            fetchJobs();
+        });
+
+        document.getElementById('jobs-results').addEventListener('click', async (e) => {
+            const extBtn = e.target.closest('button[data-job-ext]');
+            const emBtn = e.target.closest('button[data-job-email]');
+            if (emBtn) {
+                const job = latestJobs[Number(emBtn.dataset.jobEmail)];
+                if (job) openDirectEmailModal({ company: job.company, title: job.title, location: job.location, job_type: job.job_type, url: job.apply_link });
+                return;
+            }
+            if (extBtn) {
+                const job = latestJobs[Number(extBtn.dataset.jobExt)];
+                if (!job) return;
+                const link = safeUrl(job.apply_link);
+                if (link) window.open(link, '_blank', 'noopener,noreferrer');
+                try {
+                    const res = await fetch('/api/applications', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            company: job.company,
+                            title: job.title,
+                            location: job.location,
+                            job_type: job.job_type,
+                            status: 'Applied',
+                            custom_url: link,
+                            source: 'live_jobs'
+                        })
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                        state.applications.unshift(data.application);
+                        syncStats(data);
+                        renderTracker();
+                        showToast(`Tracked ${job.title} at ${job.company}!`, 'success');
+                    }
+                } catch (_) {}
+            }
+        });
+
+        // Gmail Sync & Disconnect & Track
+        document.getElementById('sync-gmail-btn').addEventListener('click', async () => {
+            const btn = document.getElementById('sync-gmail-btn');
+            btn.disabled = true;
+            btn.textContent = 'Syncing...';
+            try {
+                const res = await fetch('/api/gmail/sync', { method: 'POST' });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.error || 'Sync failed');
+                state.syncedEmails = data.emails || [];
+                renderEmails();
+                showToast(`Synced ${data.synced_count} new job email(s)!`, 'success');
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Sync Gmail Now';
+            }
+        });
+
+        document.getElementById('disconnect-gmail-btn').addEventListener('click', async () => {
+            if (!confirm('Disconnect your Gmail account from AnupPilot?')) return;
+            try {
+                const res = await fetch('/api/gmail/disconnect', { method: 'POST' });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.error || 'Disconnect failed');
+                state.gmailConnected = false;
+                updateGmailBadges();
+                showToast('Gmail disconnected.', 'success');
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        });
+
+        document.getElementById('emails-list').addEventListener('click', async (e) => {
+            const btn = e.target.closest('button[data-track-email]');
+            if (!btn) return;
+            const id = btn.dataset.trackEmail;
+            btn.disabled = true;
+            try {
+                const res = await fetch(`/api/gmail/emails/${id}/track`, { method: 'POST' });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.error || 'Could not track email');
+                if (data.created) {
+                    state.applications.unshift(data.application);
+                    syncStats(data);
+                    renderTracker();
+                }
+                showToast(data.message, 'success');
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // Resume Upload (fixes double-click bug, previews instantly, uploads FormData without JSON header)
+        const resumeInput = document.getElementById('resume-upload');
+        const dropzone = document.getElementById('upload-dropzone');
+        const previewInfo = document.getElementById('resume-selected-info');
+        const saveResumeBtn = document.getElementById('resume-save-btn');
+
+        function handleSelectedFile(file) {
+            previewInfo.style.display = 'block';
+            if (!file) {
+                state.pendingResumeFile = null;
+                saveResumeBtn.disabled = true;
+                previewInfo.style.display = 'none';
+                return;
+            }
+            const isPdf = file.name.toLowerCase().endsWith('.pdf');
+            if (!isPdf) {
+                state.pendingResumeFile = null;
+                saveResumeBtn.disabled = true;
+                previewInfo.className = 'file-preview-box err';
+                previewInfo.textContent = `Invalid file: "${file.name}". Please choose a PDF (.pdf) file.`;
+                return;
+            }
+            if (file.size > 2 * 1024 * 1024) {
+                state.pendingResumeFile = null;
+                saveResumeBtn.disabled = true;
+                previewInfo.className = 'file-preview-box err';
+                previewInfo.textContent = `File too large (${formatBytes(file.size)}). Max allowed size is 2 MB.`;
+                return;
+            }
+            state.pendingResumeFile = file;
+            saveResumeBtn.disabled = false;
+            previewInfo.className = 'file-preview-box ok';
+            previewInfo.textContent = `Selected: ${file.name} (${formatBytes(file.size)}) — click "Upload & Save Resume" below.`;
+        }
+
+        resumeInput.addEventListener('change', () => {
+            handleSelectedFile(resumeInput.files && resumeInput.files[0]);
+        });
+
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+        });
+        dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            if (e.dataTransfer.files && e.dataTransfer.files.length) {
+                handleSelectedFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        saveResumeBtn.addEventListener('click', async () => {
+            if (!state.pendingResumeFile) return;
+            const formData = new FormData();
+            formData.append('resume', state.pendingResumeFile);
+
+            saveResumeBtn.disabled = true;
+            saveResumeBtn.textContent = 'Uploading...';
+            try {
+                // Do NOT set Content-Type manually when sending FormData!
+                const res = await fetch('/api/resume/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.error || 'Upload failed');
+                state.resumeFilename = data.filename;
+                state.pendingResumeFile = null;
+                resumeInput.value = '';
+                previewInfo.className = 'file-preview-box ok';
+                previewInfo.textContent = `Uploaded & saved: ${data.filename} (${formatBytes(data.size_bytes)})`;
+                renderSavedResume();
+                showToast('Resume uploaded successfully!', 'success');
+            } catch (err) {
+                previewInfo.className = 'file-preview-box err';
+                previewInfo.textContent = err.message;
+                showToast(err.message, 'error');
+                saveResumeBtn.disabled = false;
+            } finally {
+                saveResumeBtn.textContent = 'Upload & Save Resume';
+            }
+        });
+
+        document.getElementById('saved-resume-container').addEventListener('click', async (e) => {
+            const btn = e.target.closest('#delete-resume-btn');
+            if (!btn) return;
+            if (!confirm('Remove your saved resume?')) return;
+            btn.disabled = true;
+            try {
+                const res = await fetch('/api/resume', { method: 'DELETE' });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.error || 'Remove failed');
+                state.resumeFilename = '';
+                previewInfo.style.display = 'none';
+                renderSavedResume();
+                showToast('Resume removed.', 'success');
+            } catch (err) {
+                showToast(err.message, 'error');
+                btn.disabled = false;
+            }
+        });
+
+        // Settings Form
+        document.getElementById('settings-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('save-settings-btn');
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+            try {
+                const res = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        full_name: document.getElementById('settings-full-name').value.trim(),
+                        default_template: document.getElementById('settings-template').value,
+                        default_signature: document.getElementById('settings-signature').value
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.error || 'Save failed');
+                state.fullName = data.full_name;
+                state.defaultTemplate = data.default_template;
+                state.defaultSignature = data.default_signature;
+                showToast('Settings saved!', 'success');
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Save Settings';
+            }
+        });
+
+        // Initial render
+        renderKPIs();
+        renderStatusPills();
+        renderTracker();
+        renderEmails();
+        renderSavedResume();
+        updateGmailBadges();
+        if (init.active_tab === 'jobs') fetchJobs();
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
+        }
+    })();
+    </script>
+</body>
+</html>

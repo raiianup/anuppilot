@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#00d4aa">
+    <title>AnupPilot - AI Career, Live Jobs & Internship Autopilot</title>
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --bg-secondary: #12121a;
+            --fg: #e8e8f0;
+            --muted: #8a8aa3;
+            --accent: #00d4aa;
+            --accent-hover: #00f5c4;
+            --card: #1a1a24;
+            --border: #2a2a3a;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: radial-gradient(circle at 20% 0%, rgba(0,212,170,0.1), transparent 40%), var(--bg);
+            color: var(--fg);
+            margin: 0;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: rgba(18, 18, 26, 0.92);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border);
+            padding: 0.9rem 1.25rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            text-decoration: none;
+            color: var(--fg);
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        .logo img { width: 30px; height: 30px; border-radius: 7px; }
+        .logo span { color: var(--accent); }
+        .nav-actions { display: flex; align-items: center; gap: 0.65rem; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.58rem 1.05rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-outline { border-color: var(--border); color: var(--fg); background: transparent; }
+        .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-primary { background: var(--accent); color: #061310; }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .hero {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 5.5rem 1.25rem 3.5rem;
+            text-align: center;
+        }
+        .pill {
+            display: inline-block;
+            padding: 0.35rem 0.85rem;
+            border-radius: 999px;
+            border: 1px solid rgba(0,212,170,0.4);
+            background: rgba(0,212,170,0.1);
+            color: var(--accent);
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+        }
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3.4rem);
+            line-height: 1.12;
+            margin: 0 0 1.1rem;
+            letter-spacing: -0.02em;
+        }
+        .hero h1 span { color: var(--accent); }
+        .hero p {
+            color: var(--muted);
+            font-size: 1.05rem;
+            line-height: 1.65;
+            max-width: 620px;
+            margin: 0 auto 2rem;
+        }
+        .hero-cta { display: flex; justify-content: center; gap: 0.85rem; flex-wrap: wrap; }
+        .hero-cta .btn { padding: 0.85rem 1.6rem; font-size: 0.98rem; }
+        .features {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 1rem 1.25rem 4rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+        }
+        .feature-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.4rem;
+        }
+        .feature-card h3 { margin: 0 0 0.5rem; font-size: 1.05rem; color: var(--accent); }
+        .feature-card p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
+        footer {
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.82rem;
+            padding: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="{{ url_for('main.index') }}" class="logo">
+                <img src="{{ url_for('static', filename='favicon-192x192.png') }}" alt="AnupPilot">
+                <div>Anup<span>Pilot</span></div>
+            </a>
+            <div class="nav-actions">
+                <a href="{{ url_for('main.login') }}" class="btn btn-outline">Login</a>
+                <a href="{{ url_for('main.register') }}" class="btn btn-primary">Sign Up</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="pill">AI Career & Internship Autopilot</div>
+        <h1>Track every application.<br><span>Apply faster with AI.</span></h1>
+        <p>
+            One private workspace for job and internship hunting: track status in Table or Kanban view,
+            sync recruiter replies from Gmail with AI classification, store your PDF resume, and send
+            1-click cold emails with your resume attached.
+        </p>
+        <div class="hero-cta">
+            <a href="{{ url_for('main.register') }}" class="btn btn-primary">Create Free Account</a>
+            <a href="{{ url_for('main.login') }}" class="btn btn-outline">I already have an account</a>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="feature-card">
+            <h3>Application Tracker</h3>
+            <p>Filter by Applied, Shortlisted, Interview, Offer, or Rejected. Toggle smoothly between Table and Kanban views.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Gmail Sync + AI</h3>
+            <p>Connect your Gmail account to pull recent hiring updates and classify company, role, and status automatically.</p>
+        </div>
+        <div class="feature-card">
+            <h3>1-Click Direct Apply</h3>
+            <p>Save your PDF resume and cold-email template once, then send recruiter applications with your attachment in one click.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Live Jobs Board</h3>
+            <p>Search live internships and full-time roles via JSearch or Adzuna India, or log custom vacancies manually.</p>
+        </div>
+    </section>
+
+    <footer>AnupPilot &middot; Multi-user isolated career tracker &middot; PWA ready</footer>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
+        }
+    </script>
+</body>
+</html>
