@@ -17,7 +17,7 @@ import sys
 def _send_via_resend(to_email, otp, smtp_from=None):
     api_key = (os.getenv("RESEND_API_KEY") or "").strip()
     if not api_key:
-        return False
+        return False, "RESEND_API_KEY not configured"
 
     sender = (os.getenv("RESEND_FROM") or smtp_from or "onboarding@resend.dev").strip()
     payload = {
@@ -38,15 +38,22 @@ def _send_via_resend(to_email, otp, smtp_from=None):
     )
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
-            return 200 <= resp.status < 300
+            if 200 <= resp.status < 300:
+                return True, "Sent via Resend API"
+            return False, f"Resend HTTP {resp.status}"
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", errors="replace")
         print(f"[ANUPPILOT RESEND ERROR] {e.code} {e.reason}: {body}")
-        return False
+        return False, f"Resend {e.code}: {body}"
+    except Exception as e:
+        print(f"[ANUPPILOT RESEND ERROR] {e}")
+        return False, str(e)
 
 def send_otp_email(to_email, otp, smtp_host, smtp_port, smtp_user, smtp_pass, smtp_from=None):
-    if _send_via_resend(to_email, otp, smtp_from):
-        return
+    if (os.getenv("RESEND_API_KEY") or "").strip():
+        ok, detail = _send_via_resend(to_email, otp, smtp_from)
+        if ok:
+            return True, detail
     """
     Send a 6-digit OTP via SMTP (supports STARTTLS on 587 and SSL on 465).
 
