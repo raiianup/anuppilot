@@ -248,6 +248,11 @@ def register():
 
 @bp.route("/verify-otp", methods=["GET", "POST"])
 def verify_otp():
+    import os as _os
+    if (_os.getenv("SKIP_EMAIL_OTP") or "").strip().lower() in ("1", "true", "yes", "on"):
+        from flask import flash as _flash, redirect as _redirect
+        _flash("Account created! Ab email aur password se login karo.", "success")
+        return _redirect("/login")
     if current_user.is_authenticated and current_user.is_verified:
         return redirect(url_for("main.dashboard"))
 
